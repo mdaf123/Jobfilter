@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clearlist — job listings you actually qualify for</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#E9ECF0;
+    --surface:#FFFFFF;
+    --surface-alt:#F3F4F7;
+    --ink:#1B2430;
+    --ink-soft:#5B6472;
+    --ink-faint:#8E96A3;
+    --border:#DBDFE5;
+    --amber:#C9892C;
+    --amber-deep:#8F5E16;
+    --amber-tint:#F6E9D5;
+    --sage:#4F7259;
+    --sage-tint:#E3ECE5;
+    --coral:#B6503F;
+    --coral-tint:#F4E2DE;
+    --radius-sm:6px;
+    --radius-md:10px;
+    --radius-lg:18px;
+    --shadow-card:0 1px 2px rgba(27,36,48,0.06), 0 10px 28px rgba(27,36,48,0.06);
+    --font-display:'Fraunces', serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:var(--font-body);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;font-size:14px;}
+  ::selection{background:var(--amber-tint);}
+
+  .eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-faint);}
+  .h-display{font-family:var(--font-display);font-weight:600;line-height:1.08;letter-spacing:-0.01em;}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--radius-sm);padding:11px 20px;font-size:14px;font-weight:600;border:1px solid transparent;transition:transform .12s ease, box-shadow .12s ease, background .15s ease;}
+  .btn:active{transform:translateY(1px);}
+  .btn:disabled{opacity:0.6;cursor:default;}
+  .btn-primary{background:var(--ink);color:#fff;}
+  .btn-primary:hover{background:#000;}
+  .btn-amber{background:var(--amber);color:#fff;}
+  .btn-amber:hover{background:var(--amber-deep);}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--border);}
+  .btn-ghost:hover{border-color:var(--ink-faint);}
+  .btn-danger{background:transparent;color:var(--coral);border-color:var(--coral-tint);}
+  .btn-danger:hover{background:var(--coral-tint);}
+  .btn-sm{padding:7px 14px;font-size:13px;}
+  .btn-block{width:100%;}
+
+  .logo{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);}
+  .logo svg{flex-shrink:0;}
+  .logo span{font-family:var(--font-display);font-weight:600;font-size:19px;letter-spacing:-0.01em;}
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+
+  #screen-landing .nav{display:flex;align-items:center;justify-content:space-between;max-width:1120px;margin:0 auto;padding:26px 24px;}
+  #screen-landing .nav-actions{display:flex;align-items:center;gap:10px;}
+  .hero{max-width:1120px;margin:0 auto;padding:48px 24px 90px;display:grid;grid-template-columns:1.05fr 0.95fr;gap:56px;align-items:center;}
+  .hero h1{font-size:clamp(34px,4.6vw,54px);margin:0 0 20px;}
+  .hero p.lead{font-size:17px;line-height:1.6;color:var(--ink-soft);max-width:46ch;margin:0 0 30px;}
+  .hero-actions{display:flex;gap:12px;}
+
+  .stamp-stage{position:relative;height:380px;}
+  .ghost-card{position:absolute;width:300px;background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-md);padding:18px;opacity:0.55;}
+  .ghost-card .gline{height:9px;background:var(--border);border-radius:3px;margin-bottom:8px;}
+  .ghost-1{top:6px;left:36px;transform:rotate(-7deg);}
+  .ghost-2{top:36px;left:70px;transform:rotate(5deg);opacity:0.4;}
+  .front-card{position:absolute;top:64px;left:30px;width:320px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-card);padding:22px;transform:rotate(-2deg);}
+  .front-card .ftitle{font-weight:600;font-size:15px;margin:0 0 4px;}
+  .front-card .fmeta{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);margin:0 0 14px;}
+  .front-card .fline{height:8px;background:var(--surface-alt);border-radius:3px;margin-bottom:7px;width:90%;}
+  .front-card .fline:last-of-type{width:60%;}
+  .stamp{position:absolute;top:24px;right:8px;width:108px;height:108px;transform:rotate(-11deg);animation:stampIn .55s cubic-bezier(.2,1.5,.4,1) 0.35s backwards;}
+  @media (prefers-reduced-motion:reduce){ .stamp{animation:none;} }
+  @keyframes stampIn{0%{opacity:0;transform:rotate(-11deg) scale(1.5);}100%{opacity:1;transform:rotate(-11deg) scale(1);}}
+  .stamp circle{fill:none;stroke:var(--amber);stroke-width:2.5;}
+  .stamp text{font-family:var(--font-mono);fill:var(--amber);}
+
+  .features{max-width:1120px;margin:0 auto;padding:0 24px 100px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+  .feature .eyebrow{margin-bottom:10px;}
+  .feature h3{font-family:var(--font-display);font-weight:600;font-size:19px;margin:0 0 8px;}
+  .feature p{font-size:14.5px;line-height:1.55;color:var(--ink-soft);margin:0;}
+
+  footer.site-footer{border-top:1px solid var(--border);padding:30px 24px;}
+  footer.site-footer .inner{max-width:1120px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+  footer.site-footer p{font-size:13px;color:var(--ink-faint);margin:0;}
+
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .auth-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:36px 32px;box-shadow:var(--shadow-card);}
+  .auth-card .logo{display:flex;margin-bottom:26px;}
+  .auth-card h2{font-family:var(--font-display);font-size:24px;margin:0 0 6px;}
+  .auth-card p.sub{font-size:14px;color:var(--ink-soft);margin:0 0 24px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px;}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);color:var(--ink);}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber);}
+  .auth-switch{margin-top:18px;font-size:13.5px;color:var(--ink-soft);text-align:center;}
+  .auth-switch button{background:none;border:none;color:var(--amber-deep);font-weight:600;padding:0;text-decoration:underline;}
+  .auth-error{font-size:13px;color:var(--coral);margin:-8px 0 16px;display:none;}
+  .auth-error.show{display:block;}
+
+  #screen-app .shell{display:flex;min-height:100vh;}
+  .sidebar{width:232px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:24px 16px;}
+  .sidebar .logo{padding:0 8px;margin-bottom:30px;}
+  .sidebar nav{display:flex;flex-direction:column;gap:2px;flex:1;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;color:var(--ink-soft);background:none;border:none;text-align:left;width:100%;}
+  .nav-item svg{flex-shrink:0;opacity:0.7;}
+  .nav-item:hover{background:var(--surface-alt);color:var(--ink);}
+  .nav-item.active{background:var(--ink);color:#fff;}
+  .nav-item.active svg{opacity:1;}
+  .sidebar-footer{border-top:1px solid var(--border);padding-top:14px;margin-top:10px;}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:6px 8px;margin-bottom:6px;}
+  .user-avatar{width:30px;height:30px;border-radius:50%;background:var(--amber-tint);color:var(--amber-deep);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:600;flex-shrink:0;}
+  .user-name{font-size:13.5px;font-weight:600;line-height:1.2;}
+  .user-email{font-size:12px;color:var(--ink-faint);line-height:1.2;}
+
+  .main{flex:1;padding:36px 44px;max-width:880px;}
+  .view{display:none;}
+  .view.active{display:block;}
+  .view-header{margin-bottom:28px;}
+  .view-header h1{font-family:var(--font-display);font-size:28px;margin:0 0 6px;}
+  .view-header p.sub{font-size:14.5px;color:var(--ink-soft);margin:0;max-width:60ch;line-height:1.55;}
+
+  .toast{position:fixed;top:20px;right:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--radius-sm);font-size:13.5px;z-index:50;opacity:0;transform:translateY(-8px);transition:opacity .2s ease, transform .2s ease;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateY(0);}
+  .toast.error{background:var(--coral);}
+
+  .banner{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--amber-tint);border:1px solid #E8CC9C;border-radius:var(--radius-md);padding:14px 18px;margin-bottom:24px;font-size:13.5px;color:var(--amber-deep);}
+  .banner .links{display:flex;gap:10px;flex-shrink:0;}
+  .banner button.link{background:none;border:none;color:var(--amber-deep);font-weight:600;text-decoration:underline;padding:0;font-size:13.5px;}
+
+  .dash-meta{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .count-chip{font-family:var(--font-mono);font-size:12px;background:var(--ink);color:#fff;padding:4px 10px;border-radius:20px;}
+  .synced{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);}
+
+  .empty-state{border:1px dashed var(--border);border-radius:var(--radius-md);padding:36px;text-align:center;color:var(--ink-soft);font-size:14px;}
+
+  .listing{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);padding:18px 20px;margin-bottom:12px;}
+  .listing-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+  .listing-co{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:0.06em;margin:0 0 3px;}
+  .listing-title{font-family:var(--font-display);font-weight:600;font-size:18px;margin:0 0 6px;}
+  .listing-meta{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);}
+  .listing-meta span:not(:last-child)::after{content:" · ";color:var(--ink-faint);}
+  .qual-badge{flex-shrink:0;display:flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:0.04em;border:1.5px solid var(--amber);color:var(--amber-deep);padding:5px 10px;border-radius:20px;transform:rotate(-2deg);white-space:nowrap;}
+  .listing-toggle{background:none;border:none;padding:0;margin-top:10px;font-size:12.5px;color:var(--ink-soft);text-decoration:underline;}
+  .listing-reason{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:13.5px;color:var(--ink-soft);line-height:1.55;}
+  .listing-reason.open{display:block;}
+  .listing-reason .tag{display:inline-block;font-family:var(--font-mono);font-size:10.5px;background:var(--surface-alt);color:var(--ink-soft);padding:2px 7px;border-radius:10px;margin-right:6px;}
+
+  .segmented{display:inline-flex;background:var(--surface-alt);border:1px solid var(--border);border-radius:30px;padding:3px;margin-bottom:26px;}
+  .segmented button{background:none;border:none;padding:8px 18px;font-size:13.5px;font-weight:600;border-radius:24px;color:var(--ink-soft);}
+  .segmented button.active{background:var(--ink);color:#fff;}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;}
+  .form-grid .field.full{grid-column:1 / -1;}
+  .save-row{display:flex;align-items:center;gap:14px;margin-top:24px;}
+  .saved-msg{font-family:var(--font-mono);font-size:12.5px;color:var(--sage);opacity:0;transition:opacity .25s ease;}
+  .saved-msg.show{opacity:1;}
+
+  .source-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .source-panel{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);padding:24px;}
+  .source-panel h3{font-family:var(--font-display);font-size:18px;margin:0 0 6px;}
+  .source-panel p.desc{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin:0 0 16px;}
+  .source-panel ol{margin:0 0 18px;padding-left:20px;font-size:13.5px;color:var(--ink-soft);line-height:1.7;}
+  .status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .status-chip{font-family:var(--font-mono);font-size:11.5px;padding:4px 10px;border-radius:20px;}
+  .status-chip.off{background:var(--surface-alt);color:var(--ink-faint);}
+  .status-chip.on{background:var(--sage-tint);color:var(--sage);}
+  .fwd-address{margin-top:14px;background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;font-family:var(--font-mono);font-size:12.5px;display:none;align-items:center;justify-content:space-between;gap:10px;}
+  .fwd-address.show{display:flex;}
+  .fwd-address button{background:none;border:none;font-size:11.5px;color:var(--amber-deep);font-weight:600;}
+  .check-now-row{margin-top:18px;display:flex;align-items:center;gap:12px;}
+  .check-now-row .note{font-size:12.5px;color:var(--ink-faint);}
+
+  .panel{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);padding:26px;margin-bottom:20px;}
+  .panel h3{font-family:var(--font-display);font-size:17px;margin:0 0 4px;}
+  .panel p.desc{font-size:13.5px;color:var(--ink-soft);margin:0 0 18px;}
+  .panel.danger{border-color:var(--coral-tint);}
+  .panel.danger h3{color:var(--coral);}
+
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-row .label{font-size:14px;font-weight:500;}
+  .toggle-row .help{font-size:12.5px;color:var(--ink-faint);margin-top:2px;}
+  .switch{position:relative;width:38px;height:22px;flex-shrink:0;}
+  .switch input{opacity:0;width:0;height:0;}
+  .switch .track{position:absolute;inset:0;background:var(--border);border-radius:20px;transition:background .15s ease;cursor:pointer;}
+  .switch .track::after{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .15s ease;}
+  .switch input:checked + .track{background:var(--sage);}
+  .switch input:checked + .track::after{transform:translateX(16px);}
+
+  @media (max-width:980px){
+    .hero{grid-template-columns:1fr;}
+    .stamp-stage{height:300px;}
+    .features{grid-template-columns:1fr;}
+    .source-grid{grid-template-columns:1fr;}
+    .form-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width:780px){
+    #screen-app .shell{flex-direction:column;}
+    .sidebar{width:100%;flex-direction:row;align-items:center;padding:14px 16px;overflow-x:auto;}
+    .sidebar .logo{margin:0 18px 0 0;}
+    .sidebar nav{flex-direction:row;flex:none;}
+    .sidebar-footer{display:none;}
+    .main{padding:26px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============== CONFIG — fill these in after creating your Supabase project ============== -->
+<script>
+  window.CLEARLIST_CONFIG = {
+    SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
+    SUPABASE_ANON_KEY: "YOUR-ANON-PUBLIC-KEY"
+  };
+</script>
+
+<div id="toast" class="toast"></div>
+
+<template id="tpl-logo">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 8v6l-4-2v-4L4 6z" stroke="#1B2430" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <span>Clearlist</span>
+</template>
+
+<!-- ============== LANDING ============== -->
+<div class="screen active" id="screen-landing">
+  <div class="nav">
+    <a class="logo" href="#" data-logo></a>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm" data-go="login">Log in</button>
+      <button class="btn btn-primary btn-sm" data-go="signup">Sign up</button>
+    </div>
+  </div>
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Job search, filtered</p>
+      <h1 class="h-display">Stop reading job listings you don't qualify for.</h1>
+      <p class="lead">Clearlist checks every listing from your Indeed alerts, LinkedIn, or email against your real qualifications, and gives you one short dashboard of roles worth your time.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" data-go="signup">Create your account</button>
+        <button class="btn btn-ghost" data-go="login">Log in</button>
+      </div>
+    </div>
+    <div class="stamp-stage" aria-hidden="true">
+      <div class="ghost-card ghost-2"><div class="gline" style="width:70%"></div><div class="gline" style="width:40%"></div><div class="gline" style="width:55%"></div></div>
+      <div class="ghost-card ghost-1"><div class="gline" style="width:60%"></div><div class="gline" style="width:35%"></div><div class="gline" style="width:50%"></div></div>
+      <div class="front-card">
+        <p class="ftitle">Operations Coordinator</p>
+        <p class="fmeta">CASCADE ROBOTICS · PORTLAND, OR</p>
+        <div class="fline"></div><div class="fline"></div><div class="fline"></div>
+        <svg class="stamp" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42"/>
+          <circle cx="50" cy="50" r="35" stroke-dasharray="3 3"/>
+          <text x="50" y="44" font-size="9" text-anchor="middle" font-weight="600">QUALIFIED</text>
+          <text x="50" y="60" font-size="20" text-anchor="middle">✓</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="features">
+    <div class="feature"><p class="eyebrow">01 — Connect</p><h3>Link an inbox or forward your alerts</h3><p>Connect your email with read-only access, or forward job alerts to a private address. Either way, Clearlist never sees more than it needs to.</p></div>
+    <div class="feature"><p class="eyebrow">02 — Filter</p><h3>A two-step AI review</h3><p>A fast first pass checks every listing against your profile. Anything ambiguous gets a second look from a more careful model before it's marked qualified.</p></div>
+    <div class="feature"><p class="eyebrow">03 — Review</p><h3>One honest dashboard</h3><p>Open Clearlist to a short list of roles you're actually positioned to apply for, with a plain-language note on why each one made the cut.</p></div>
+  </div>
+  <footer class="site-footer"><div class="inner"><p>Clearlist</p><p>Built to cut the noise, not add to it.</p></div></footer>
+</div>
+
+<!-- ============== LOGIN ============== -->
+<div class="screen" id="screen-login">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <a class="logo" href="#" data-logo data-go="landing"></a>
+      <h2>Welcome back</h2>
+      <p class="sub">Log in to see your latest matches.</p>
+      <p class="auth-error" id="login-error"></p>
+      <form data-form="login">
+        <div class="field"><label>Email</label><input type="email" required placeholder="you@email.com"></div>
+        <div class="field"><label>Password</label><input type="password" required placeholder="••••••••"></div>
+        <button class="btn btn-primary btn-block" type="submit">Log in</button>
+      </form>
+      <p class="auth-switch">New here? <button data-go="signup">Create an account</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============== SIGNUP ============== -->
+<div class="screen" id="screen-signup">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <a class="logo" href="#" data-logo data-go="landing"></a>
+      <h2>Create your account</h2>
+      <p class="sub">Takes about a minute — you can fill in the details later.</p>
+      <p class="auth-error" id="signup-error"></p>
+      <form data-form="signup">
+        <div class="field"><label>Full name</label><input type="text" required placeholder="Jordan Avery"></div>
+        <div class="field"><label>Email</label><input type="email" required placeholder="you@email.com"></div>
+        <div class="field"><label>Password</label><input type="password" required minlength="6" placeholder="••••••••"></div>
+        <button class="btn btn-primary btn-block" type="submit">Create account</button>
+      </form>
+      <p class="auth-switch">Already have an account? <button data-go="login">Log in</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============== APP (logged in) ============== -->
+<div class="screen" id="screen-app">
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="logo" href="#" data-logo></a>
+      <nav>
+        <button class="nav-item" data-view="dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>Dashboard</button>
+        <button class="nav-item" data-view="personal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1.4-4 4-6 7-6s5.6 2 7 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Personal info</button>
+        <button class="nav-item" data-view="sources"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 8v6l-4-2v-4L4 6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Listing sources</button>
+        <button class="nav-item" data-view="account"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 7l8.5 6 8.5-6" stroke="currentColor" stroke-width="1.6"/></svg>Account info</button>
+        <button class="nav-item" data-view="settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" data-user-initials>—</div>
+          <div><div class="user-name" data-user-name>—</div><div class="user-email" data-user-email>—</div></div>
+        </div>
+        <button class="nav-item" id="logout-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Log out
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div class="view" data-view-panel="dashboard">
+        <div class="view-header"><h1>Today's matches</h1><p class="sub">Listings Clearlist's two-tier review marked as qualified.</p></div>
+        <div class="banner" id="dash-banner" style="display:none;">
+          <span id="dash-banner-text"></span>
+          <div class="links"><button class="link" data-view="sources">Connect a source</button><button class="link" data-view="personal">Fill out profile</button></div>
+        </div>
+        <div class="dash-meta"><span class="count-chip" id="dash-count">0 qualified</span><span class="synced" id="dash-synced"></span></div>
+        <div id="listing-list"></div>
+        <div class="empty-state" id="listing-empty" style="display:none;">No matches yet. Once a listing source is connected and listings come in, qualified matches will show up here.</div>
+      </div>
+
+      <!-- PERSONAL INFO -->
+      <div class="view" data-view-panel="personal">
+        <div class="view-header"><h1>Personal info</h1><p class="sub">Tell Clearlist what matters for your applications. Choose whichever format is easier.</p></div>
+        <div class="segmented">
+          <button data-mode="questions" class="active">Answer questions</button>
+          <button data-mode="summary">Write a summary</button>
+        </div>
+        <form id="form-questions" class="form-grid">
+          <div class="field"><label>Location</label><input type="text" data-field="location" placeholder="City, state"></div>
+          <div class="field"><label>Age</label><input type="text" data-field="age" placeholder="29"></div>
+          <div class="field"><label>Education</label><input type="text" data-field="education" placeholder="B.A. Business, Portland State"></div>
+          <div class="field"><label>Years of experience</label><input type="text" data-field="experience" placeholder="4 years in operations"></div>
+          <div class="field"><label>Driver's license</label><select data-field="drivers_license"><option value="">Select</option><option>Yes</option><option>No</option></select></div>
+          <div class="field"><label>Willing to relocate</label><select data-field="relocate"><option value="">Select</option><option>Yes</option><option>No</option></select></div>
+          <div class="field full"><label>Skills</label><input type="text" data-field="skills" placeholder="Excel, scheduling, inventory systems, customer service"></div>
+          <div class="field full"><label>Desired job titles</label><input type="text" data-field="desired_titles" placeholder="Operations Coordinator, Logistics Associate"></div>
+          <div class="field"><label>Work authorization</label><input type="text" data-field="work_authorization" placeholder="U.S. citizen / visa / sponsorship needed"></div>
+          <div class="field"><label>Preferred work style</label><select data-field="work_style"><option value="">Select</option><option>Remote</option><option>Hybrid</option><option>Onsite</option></select></div>
+          <div class="field"><label>Salary expectation</label><input type="text" data-field="salary_expectation" placeholder="$50,000–$60,000"></div>
+          <div class="field"><label>Availability</label><input type="text" data-field="availability" placeholder="Immediately / 2 weeks notice"></div>
+        </form>
+        <textarea id="form-summary" data-field="summary" style="display:none;width:100%;min-height:220px;padding:14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-alt);line-height:1.6;" placeholder="Write a short summary covering your location, experience, education, key skills, and anything else that affects what roles you qualify for."></textarea>
+        <div class="save-row"><button class="btn btn-primary" id="save-personal">Save personal info</button><span class="saved-msg" id="personal-saved">Saved</span></div>
+      </div>
+
+      <!-- LISTING SOURCES -->
+      <div class="view" data-view-panel="sources">
+        <div class="view-header"><h1>Listing sources</h1><p class="sub">Choose how Clearlist receives your Indeed, LinkedIn, or other job alert emails. Either option works — pick whichever you're more comfortable with.</p></div>
+        <div class="source-grid">
+          <div class="source-panel">
+            <h3>Inbox connection</h3>
+            <p class="desc">Connect your email account directly. Clearlist requests read-only access and only ever looks at messages from job sites.</p>
+            <ol><li>Connect your email account (Google sign-in)</li><li>Approve read-only access — Clearlist can't send, delete, or modify anything</li><li>Your access token is encrypted and stored — revoke it anytime from your Google account</li><li>Clearlist checks for new job alert emails on a regular schedule</li></ol>
+            <div class="status-row"><span class="status-chip off" id="oauth-status">Not connected</span><button class="btn btn-amber btn-sm" id="oauth-connect">Connect email account</button></div>
+            <div class="check-now-row"><button class="btn btn-ghost btn-sm" id="check-now-btn">Check now</button><span class="note" id="check-now-note"></span></div>
+          </div>
+          <div class="source-panel">
+            <h3>Forwarding address</h3>
+            <p class="desc">Get a private address and forward job alert emails to it yourself. Clearlist never touches the rest of your inbox.</p>
+            <ol><li>Clearlist generates a private forwarding address for your account</li><li>Add a filter in your email so job alerts forward there automatically</li><li>Only the emails you forward are ever sent to Clearlist</li><li>Clearlist parses forwarded listings and adds matches to your dashboard</li></ol>
+            <div class="status-row"><span class="status-chip off" id="fwd-status">Not connected</span><button class="btn btn-amber btn-sm" id="fwd-connect">Get my forwarding address</button></div>
+            <div class="fwd-address" id="fwd-address-box"><span id="fwd-address-text"></span><button id="fwd-copy">Copy</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOUNT INFO -->
+      <div class="view" data-view-panel="account">
+        <div class="view-header"><h1>Account info</h1><p class="sub">Your name and email come from your account, managed by Supabase Auth.</p></div>
+        <div class="panel">
+          <div class="field"><label>Full name</label><input type="text" id="account-name" disabled></div>
+          <div class="field"><label>Email</label><input type="email" id="account-email" disabled></div>
+          <p class="desc" style="margin-top:4px;">Email and password changes go through Supabase's standard auth flows (password reset email, etc.) — wire those up if you need them.</p>
+        </div>
+        <div class="panel danger">
+          <h3>Delete account</h3>
+          <p class="desc">This permanently removes your profile, saved preferences, and listing source connections. Requires a server-side admin call — not wired up yet.</p>
+          <button class="btn btn-danger" disabled>Delete account</button>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="view" data-view-panel="settings">
+        <div class="view-header"><h1>Settings</h1><p class="sub">Notification preferences for your account.</p></div>
+        <div class="panel">
+          <h3>Notifications</h3>
+          <div class="toggle-row"><div><div class="label">Email me when new matches are found</div><div class="help">Sent as soon as a listing is marked qualified</div></div><label class="switch"><input type="checkbox" data-field="notify_email" checked><span class="track"></span></label></div>
+          <div class="toggle-row"><div><div class="label">Weekly summary email</div><div class="help">A recap of every match from the past 7 days</div></div><label class="switch"><input type="checkbox" data-field="weekly_digest" checked><span class="track"></span></label></div>
+          <span class="saved-msg" id="settings-saved" style="display:inline-block;margin-top:10px;">Saved</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const cfg = window.CLEARLIST_CONFIG;
+const supabase = createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+
+document.querySelectorAll('[data-logo]').forEach(el => el.appendChild(document.getElementById('tpl-logo').content.cloneNode(true)));
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0,0);
+}
+function showView(name){
+  document.querySelectorAll('[data-view-panel]').forEach(v => v.classList.remove('active'));
+  document.querySelector('[data-view-panel="'+name+'"]').classList.add('active');
+  document.querySelectorAll('.nav-item[data-view]').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === name));
+}
+function toast(msg, isError){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.toggle('error', !!isError);
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); showScreen(el.getAttribute('data-go')); }));
+document.querySelectorAll('.nav-item[data-view]').forEach(el => el.addEventListener('click', () => showView(el.getAttribute('data-view'))));
+document.querySelectorAll('.banner [data-view]').forEach(el => el.addEventListener('click', () => showView(el.getAttribute('data-view'))));
+
+// ---------- API helper: attaches the current Supabase session token ----------
+async function apiFetch(path, opts = {}) {
+  const { data: { session } } = await supabase.auth.getSession();
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  if (session) headers['Authorization'] = 'Bearer ' + session.access_token;
+  const res = await fetch(path, Object.assign({}, opts, { headers }));
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || ('Request failed: ' + res.status));
+  }
+  return res.json();
+}
+
+// ---------- auth ----------
+document.querySelector('[data-form="signup"]').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const name = form.querySelector('input[type="text"]').value;
+  const email = form.querySelector('input[type="email"]').value;
+  const password = form.querySelector('input[type="password"]').value;
+  const errorEl = document.getElementById('signup-error');
+  errorEl.classList.remove('show');
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
+  if (error) { errorEl.textContent = error.message; errorEl.classList.add('show'); return; }
+  if (!data.session) {
+    errorEl.textContent = 'Check your email to confirm your account, then log in.';
+    errorEl.classList.add('show');
+    showScreen('login');
+    return;
+  }
+  await onLoggedIn();
+});
+
+document.querySelector('[data-form="login"]').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const email = form.querySelector('input[type="email"]').value;
+  const password = form.querySelector('input[type="password"]').value;
+  const errorEl = document.getElementById('login-error');
+  errorEl.classList.remove('show');
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) { errorEl.textContent = error.message; errorEl.classList.add('show'); return; }
+  await onLoggedIn();
+});
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  showScreen('landing');
+});
+
+async function onLoggedIn(){
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  const name = (user.user_metadata && user.user_metadata.full_name) || user.email;
+  document.querySelector('[data-user-name]').textContent = name;
+  document.querySelector('[data-user-email]').textContent = user.email;
+  document.querySelector('[data-user-initials]').textContent = name.split(' ').map(p => p[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('account-name').value = name;
+  document.getElementById('account-email').value = user.email;
+
+  showScreen('app');
+  showView('dashboard');
+  await Promise.all([loadPersonalInfo(), loadSettings(), loadSourceStatus(), loadListings()]);
+}
+
+// ---------- personal info ----------
+const qForm = document.getElementById('form-questions');
+const sForm = document.getElementById('form-summary');
+
+document.querySelectorAll('.segmented button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.segmented button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const mode = btn.getAttribute('data-mode');
+    qForm.style.display = mode === 'questions' ? 'grid' : 'none';
+    sForm.style.display = mode === 'summary' ? 'block' : 'none';
+  });
+});
+
+async function loadPersonalInfo(){
+  try {
+    const data = await apiFetch('/api/personal-info');
+    qForm.querySelectorAll('[data-field]').forEach(el => { el.value = data[el.getAttribute('data-field')] || ''; });
+    sForm.value = data.summary || '';
+    const mode = data.mode === 'summary' ? 'summary' : 'questions';
+    document.querySelector(`.segmented button[data-mode="${mode}"]`).click();
+  } catch (e) { /* no profile yet — fine */ }
+}
+
+function flashSaved(id){
+  const el = document.getElementById(id);
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+document.getElementById('save-personal').addEventListener('click', async (e) => {
+  e.preventDefault();
+  const mode = document.querySelector('.segmented button.active').getAttribute('data-mode');
+  const payload = { mode };
+  qForm.querySelectorAll('[data-field]').forEach(el => { payload[el.getAttribute('data-field')] = el.value; });
+  payload.summary = sForm.value;
+  try {
+    await apiFetch('/api/personal-info', { method: 'PUT', body: JSON.stringify(payload) });
+    flashSaved('personal-saved');
+  } catch (err) { toast(err.message, true); }
+});
+
+// ---------- settings (notification preferences only — AI keys are app-wide now) ----------
+async function loadSettings(){
+  try {
+    const data = await apiFetch('/api/settings');
+    if (typeof data.notify_email === 'boolean') document.querySelector('[data-field="notify_email"]').checked = data.notify_email;
+    if (typeof data.weekly_digest === 'boolean') document.querySelector('[data-field="weekly_digest"]').checked = data.weekly_digest;
+  } catch (e) { /* no settings yet — fine */ }
+}
+
+async function saveNotificationSettings(){
+  const payload = {
+    notify_email: document.querySelector('[data-field="notify_email"]').checked,
+    weekly_digest: document.querySelector('[data-field="weekly_digest"]').checked,
+  };
+  try {
+    await apiFetch('/api/settings', { method: 'PUT', body: JSON.stringify(payload) });
+    flashSaved('settings-saved');
+  } catch (err) { toast(err.message, true); }
+}
+document.querySelector('[data-field="notify_email"]').addEventListener('change', saveNotificationSettings);
+document.querySelector('[data-field="weekly_digest"]').addEventListener('change', saveNotificationSettings);
+
+// ---------- listing sources ----------
+async function loadSourceStatus(){
+  try {
+    const data = await apiFetch('/api/sources/status');
+    const oauthStatus = document.getElementById('oauth-status');
+    const fwdStatus = document.getElementById('fwd-status');
+    oauthStatus.textContent = data.oauth_connected ? ('Connected · ' + data.oauth_email) : 'Not connected';
+    oauthStatus.className = 'status-chip ' + (data.oauth_connected ? 'on' : 'off');
+    document.getElementById('oauth-connect').textContent = data.oauth_connected ? 'Reconnect' : 'Connect email account';
+
+    fwdStatus.textContent = data.forwarding_connected ? 'Connected' : 'Not connected';
+    fwdStatus.className = 'status-chip ' + (data.forwarding_connected ? 'on' : 'off');
+    if (data.forwarding_address) {
+      document.getElementById('fwd-address-text').textContent = data.forwarding_address;
+      document.getElementById('fwd-address-box').classList.add('show');
+      document.getElementById('fwd-connect').textContent = 'Regenerate address';
+    }
+    updateDashboardBanner(data);
+  } catch (e) { /* fine on first load before any source exists */ }
+}
+
+document.getElementById('oauth-connect').addEventListener('click', async () => {
+  try {
+    const { url } = await apiFetch('/api/sources/oauth-start', { method: 'POST' });
+    window.location.href = url;
+  } catch (err) { toast(err.message, true); }
+});
+
+document.getElementById('fwd-connect').addEventListener('click', async () => {
+  try {
+    const { address } = await apiFetch('/api/sources/forwarding', { method: 'POST' });
+    document.getElementById('fwd-address-text').textContent = address;
+    document.getElementById('fwd-address-box').classList.add('show');
+    document.getElementById('fwd-status').textContent = 'Connected';
+    document.getElementById('fwd-status').className = 'status-chip on';
+    document.getElementById('fwd-connect').textContent = 'Regenerate address';
+    toast('Forwarding address ready. Set up a filter in your email to forward Indeed alerts there.');
+  } catch (err) { toast(err.message, true); }
+});
+
+document.getElementById('fwd-copy').addEventListener('click', () => {
+  const text = document.getElementById('fwd-address-text').textContent;
+  navigator.clipboard?.writeText(text);
+  toast('Address copied');
+});
+
+document.getElementById('check-now-btn').addEventListener('click', async () => {
+  const note = document.getElementById('check-now-note');
+  note.textContent = 'Checking…';
+  try {
+    const result = await apiFetch('/api/sources/check-now', { method: 'POST' });
+    if (result.reason === 'no_oauth_connection') note.textContent = 'Connect your inbox first.';
+    else if (result.reason === 'no_model_configured') note.textContent = 'AI matching isn\'t set up on this site yet.';
+    else note.textContent = `Checked ${result.emailsChecked || 0} emails, found ${result.qualified} qualified.`;
+    await loadListings();
+  } catch (err) { note.textContent = err.message; }
+});
+
+// ---------- dashboard ----------
+function updateDashboardBanner(sourceStatus){
+  const banner = document.getElementById('dash-banner');
+  const hasSource = sourceStatus && (sourceStatus.oauth_connected || sourceStatus.forwarding_connected);
+  if (!hasSource) {
+    banner.style.display = 'flex';
+    document.getElementById('dash-banner-text').textContent = 'No listing source connected yet — connect one and fill out your profile to start seeing real matches.';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
+async function loadListings(){
+  try {
+    const listings = await apiFetch('/api/listings');
+    const listEl = document.getElementById('listing-list');
+    const emptyEl = document.getElementById('listing-empty');
+    listEl.innerHTML = '';
+    document.getElementById('dash-count').textContent = listings.length + ' qualified';
+    document.getElementById('dash-synced').textContent = listings.length ? ('last match ' + new Date(listings[0].created_at).toLocaleString()) : '';
+    emptyEl.style.display = listings.length ? 'none' : 'block';
+
+    listings.forEach((j, i) => {
+      const row = document.createElement('div');
+      row.className = 'listing';
+      row.innerHTML =
+        '<div class="listing-top"><div>' +
+          '<p class="listing-co">' + (j.company || 'Unknown company') + '</p>' +
+          '<p class="listing-title">' + (j.title || 'Untitled role') + '</p>' +
+          '<p class="listing-meta"><span>' + (j.location || 'Location unknown') + '</span><span>' + (j.posted_at || '') + '</span></p>' +
+        '</div><span class="qual-badge">✓ Qualified</span></div>' +
+        '<button class="listing-toggle">Why this matched</button>' +
+        '<div class="listing-reason"><span class="tag">Tier ' + j.tier_used + ' review</span>' + (j.reasoning || '') + '</div>';
+      listEl.appendChild(row);
+      row.querySelector('.listing-toggle').addEventListener('click', function(){
+        const open = row.querySelector('.listing-reason').classList.toggle('open');
+        this.textContent = open ? 'Hide details' : 'Why this matched';
+      });
+    });
+  } catch (err) { toast(err.message, true); }
+}
+
+// ---------- handle return from Google OAuth ----------
+(function handleOauthRedirect(){
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('source_connected')) {
+    toast('Email account connected');
+    history.replaceState(null, '', window.location.pathname);
+  } else if (params.has('source_error')) {
+    toast('Could not connect that account — please try again', true);
+    history.replaceState(null, '', window.location.pathname);
+  }
+})();
+
+// ---------- restore session on page load ----------
+(async function init(){
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) {
+    await onLoggedIn();
+    if (new URLSearchParams(window.location.search).has('source_connected') ||
+        new URLSearchParams(window.location.search).has('source_error')) {
+      showView('sources');
+    }
+  }
+})();
+</script>
+</body>
+</html>
