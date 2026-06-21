@@ -1,13 +1,12 @@
 {
-  "name": "clearlist-email-worker",
+  "name": "clearlist",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
-    "deploy": "wrangler deploy"
+    "dev": "vercel dev"
   },
   "dependencies": {
-    "postal-mime": "^2.0.0"
-  },
-  "devDependencies": {
-    "wrangler": "^3.0.0"
+    "@supabase/supabase-js": "^2.45.0",
+    "cheerio": "^1.0.0"
   }
 }
